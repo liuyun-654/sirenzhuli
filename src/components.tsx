@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { X, Heart, Plus } from "lucide-react";
+import { useDragSheet, useSwipeRow } from "./gestures";
 export function Card({
   children,
   className = "",
+  style,
 }: {
   children: ReactNode;
   className?: string;
+  style?: React.CSSProperties;
 }) {
-  return <section className={`card ${className}`}>{children}</section>;
+  return (
+    <section className={`card ${className}`} style={style}>
+      {children}
+    </section>
+  );
 }
 export function Field({
   label,
@@ -63,6 +70,20 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [discard, setDiscard] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  const close = () => (dirty ? setDiscard(true) : animateClose());
+
+  const animateClose = () => {
+    setClosing(true);
+    setTimeout(() => {
+      ref.current?.close();
+      onClose();
+    }, 250);
+  };
+
+  const sheet = useDragSheet({ onDismiss: animateClose });
+
   useEffect(() => {
     const opener = document.activeElement as HTMLElement;
     ref.current?.showModal();
@@ -71,34 +92,44 @@ export function Modal({
       opener?.focus();
     };
   }, []);
-  const close = () => (dirty ? setDiscard(true) : onClose());
+
   useEffect(() => {
     if (closeRequest) closeRequest.current = close;
   });
+
   return (
     <dialog
       ref={ref}
+      className={`sheet ${closing ? "closing" : ""}`}
+      style={{
+        transform: sheet.dragging ? `translateY(${sheet.dragY}px)` : undefined,
+      }}
       aria-labelledby="modal-title"
       onCancel={(e) => {
         e.preventDefault();
         close();
       }}
     >
+      <div
+        className="sheet-handle"
+        {...sheet.handlers}
+        style={{ touchAction: "none" }}
+      />
       <div className="modal-head">
-        <h2 id="modal-title">{discard ? "放弃未保存的修改？" : title}</h2>
-        <button className="icon-button" aria-label="关闭弹窗" onClick={close}>
+        <h2 id="modal-title">{discard ? "?????????" : title}</h2>
+        <button className="icon-button" aria-label="????" onClick={close}>
           <X />
         </button>
       </div>
       {discard ? (
         <>
-          <p>本次输入不会保存。已有记录不受影响。</p>
+          <p>??????????????????</p>
           <div className="actions">
             <button autoFocus onClick={() => setDiscard(false)}>
-              继续编辑
+              ????
             </button>
             <button className="danger" onClick={onClose}>
-              放弃修改
+              ????
             </button>
           </div>
         </>
@@ -106,6 +137,38 @@ export function Modal({
         children
       )}
     </dialog>
+  );
+}
+export function SwipeableRow({
+  children,
+  onDelete,
+  deleteLabel = "??",
+}: {
+  children: ReactNode;
+  onDelete: () => void;
+  deleteLabel?: string;
+}) {
+  const row = useSwipeRow();
+  return (
+    <div className={`swipe-row ${row.swiping ? "swiping" : ""}`}>
+      <div className="swipe-actions">
+        <button
+          onClick={() => {
+            row.close();
+            onDelete();
+          }}
+        >
+          {deleteLabel}
+        </button>
+      </div>
+      <div
+        className="swipe-row-content"
+        style={{ transform: `translateX(${row.offset}px)` }}
+        {...row.handlers}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 export function Rings({
@@ -123,7 +186,7 @@ export function Rings({
       height={size}
       viewBox="0 0 220 220"
       role="img"
-      aria-label={`活动圆环：${values.map((v) => Math.round(v * 100) + "%").join("，")}`}
+      aria-label={`????:${values.map((v) => Math.round(v * 100) + "%").join(",")}`}
     >
       <g transform="rotate(-90 110 110)">
         {values.map((v, i) => {
