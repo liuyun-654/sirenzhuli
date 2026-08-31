@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.log
+android/.gradle/
+android/local.properties
+android/**/build/
+*.keystore
+*.jks
+work/
+premium-audit.json
+*.tsbuildinfo
