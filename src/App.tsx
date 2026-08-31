@@ -140,6 +140,8 @@ export default function App() {
   useEffect(() => {
     document.title = `${nav.find((n) => n.id === page)?.name} · 悦己`;
     setLimit(10);
+    window.scrollTo({ top: 0 });
+    document.querySelector("main")?.scrollTo({ top: 0 });
   }, [page]);
   useEffect(() => {
     if (!status) return;
@@ -604,14 +606,22 @@ export default function App() {
                       onClick={() => setEditor({ type: "period" })}
                     />
                   )}
-                  <div className="cycle-dots">
-                    {Array.from({ length: 28 }, (_, i) => (
-                      <span
-                        key={i}
-                        className={i < 5 ? "period" : i === 19 ? "current" : ""}
-                      />
-                    ))}
-                  </div>
+                  {latest && (
+                    <div className="cycle-dots" aria-hidden="true">
+                      {Array.from({ length: latest.cycle }, (_, i) => (
+                        <span
+                          key={i}
+                          className={
+                            i < latest.length
+                              ? "period"
+                              : addDays(latest.date, i) === today
+                                ? "current"
+                                : ""
+                          }
+                        />
+                      ))}
+                    </div>
+                  )}
                 </Card>
               </div>
               <Card className="week-card">
@@ -1526,6 +1536,7 @@ function EditorView({
           !name.trim() ||
           name.length > 80 ||
           !range(+grams, 1, 3000) ||
+          !per100.trim() ||
           !range(+per100, 0, 1000)
         )
           return fail(

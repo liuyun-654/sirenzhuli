@@ -150,6 +150,8 @@ export function parseFood(content: string) {
     .replace(/\s*```$/, "");
   const f = JSON.parse(cleaned);
   if (
+    !f ||
+    typeof f !== "object" ||
     typeof f.name !== "string" ||
     !f.name.trim() ||
     f.name.length > 80 ||
